@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Créer mon compte - 3N SOS</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      font-family: Arial, sans-serif;
+      background: #f2f8f3;
+      color: #173c27;
+    }
+    .container {
+      max-width: 480px;
+      margin: 25px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 5px 25px #00000012;
+    }
+    h1 { text-align: center; color: #16833b; }
+    .intro { text-align: center; color: #66756b; }
+    label {
+      display: block;
+      margin: 15px 0 6px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #d5e2d8;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 22px;
+      border: none;
+      border-radius: 9px;
+      background: #16833b;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    button:disabled { opacity: .6; }
+    #message {
+      margin-top: 15px;
+      text-align: center;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    a { color: #16833b; }
+    .bottom { text-align: center; margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>3N SOS</h1>
+    <p class="intro">Crée ton compte pour accéder à nos services.</p>
+
+    <form id="registerForm">
+      <label>Nom</label>
+      <input id="lastName" type="text" required>
+
+      <label>Prénom</label>
+      <input id="firstName" type="text" required>
+
+      <label>Adresse e-mail</label>
+      <input id="email" type="email" required placeholder="exemple@gmail.com">
+
+      <label>Numéro de téléphone</label>
+      <input id="phone" type="tel" required placeholder="+227">
+
+      <label>Numéro WhatsApp</label>
+      <input id="whatsapp" type="tel" required placeholder="+227">
+
+      <label>Quartier</label>
+      <input id="district" type="text" required>
+
+      <label>Mot de passe</label>
+      <input id="password" type="password" minlength="8" required>
+
+      <label>Confirmer le mot de passe</label>
+      <input id="confirmPassword" type="password" minlength="8" required>
+
+      <button id="registerButton" type="submit">
+        Créer mon compte
+      </button>
+    </form>
+
+    <p id="message" role="status"></p>
+
+    <div class="bottom">
+      Déjà un compte ?
+      <a href="connexion.html">Se connecter</a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="supabase.js"></script>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("registerButton");
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const lastName = document.getElementById("lastName").value.trim();
+      const firstName = document.getElementById("firstName").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const phone = document.getElementById("phone").value.trim();
+      const whatsapp = document.getElementById("whatsapp").value.trim();
+      const district = document.getElementById("district").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (password.length < 8) {
+        message.textContent = "Le mot de passe doit contenir au moins 8 caractères.";
+        message.style.color = "red";
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        message.textContent = "Les deux mots de passe ne correspondent pas.";
+        message.style.color = "red";
+        return;
+      }
+
+      if (!window.supabaseClient) {
+        message.textContent = "Erreur de connexion à Supabase. Vérifie les fichiers de configuration.";
+        message.style.color = "red";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Création en cours...";
+      message.textContent = "";
+
+      try {
+        const { data, error } =
+          await window.supabaseClient.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+              data: {
+                last_name: lastName,
+                first_name: firstName,
+                phone: phone,
+                whatsapp: whatsapp,
+                district: district,
+                account_type: "customer"
+              }
+            }
+          });
+
+        if (error) throw error;
+
+        message.style.color = "green";
+
+    if (data.session) {
+  message.style.color = "green";
+  message.textContent =
+    "Félicitations ! Ton compte 3N SOS est créé. Bienvenue !";
+
+  setTimeout(() => {
+    window.location.href = "accueil.html";
+  }, 1500);
+
+} else {
+  message.style.color = "red";
+  message.textContent =
+    "Le compte a été créé, mais aucune session n'a été ouverte. Vérifie le réglage de confirmation e-mail dans Supabase.";
+    }
+
+      } catch (error) {
+        message.style.color = "red";
+        message.textContent = "Erreur : " + error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "Créer mon compte";
+      }
+    });
+  </script>
+
+</body>
+</html>

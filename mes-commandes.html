@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes commandes - 3N SOS</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f8f4;
+      color: #183323;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      color: #16833b;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    .back {
+      color: #16833b;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    h1 {
+      font-size: 25px;
+      margin-bottom: 8px;
+    }
+
+    .intro {
+      color: #66756a;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .refresh {
+      background: #16833b;
+      color: white;
+      border: none;
+      padding: 13px 18px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+
+    .refresh:disabled {
+      opacity: .6;
+    }
+
+    .order {
+      background: white;
+      border: 1px solid #e0eae2;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,.04);
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .order-type {
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .status {
+      background: #fff3d6;
+      color: #946200;
+      padding: 7px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .status.green {
+      background: #e4f6e9;
+      color: #16833b;
+    }
+
+    .status.red {
+      background: #ffe7e7;
+      color: #b42318;
+    }
+
+    .details {
+      color: #536357;
+      font-size: 14px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .details strong {
+      color: #183323;
+    }
+
+    .reference {
+      background: #f3f8f4;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .message {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      color: #66756a;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      color: #829087;
+      font-size: 12px;
+      margin-top: 35px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <div class="logo">3N SOS</div>
+      <a class="back" href="accueil.html">← Retour à l'accueil</a>
+    </header>
+
+    <h1>Mes commandes</h1>
+    <p class="intro">
+      Retrouvez vos commandes et suivez leur évolution avec 3N SOS.
+    </p>
+
+    <button class="refresh" id="refreshBtn" type="button">
+      ↻ Actualiser mes commandes
+    </button>
+
+    <div id="message" class="message">
+      Chargement de vos commandes...
+    </div>
+
+    <div id="orders"></div>
+
+    <footer>
+      3N SOS — Les Nigériens nourrissent les Nigériens.
+    </footer>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="supabase.js"></script>
+
+  <script>
+    const client = window.supabaseClient;
+
+    const ordersContainer = document.getElementById("orders");
+    const message = document.getElementById("message");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[char];
+      });
+    }
+
+    function statusInfo(status) {
+      const statuses = {
+        pending: ["En attente de traitement", ""],
+        assigned: ["Livreur attribué", "green"],
+        accepted: ["Commande acceptée par le livreur", "green"],
+        in_delivery: ["Livraison en cours", "green"],
+        delivered: ["Livraison terminée", "green"],
+        cancelled: ["Commande annulée", "red"]
+      };
+
+      return statuses[status] || ["Statut : " + status, ""];
+    }
+
+    function paymentLabel(status) {
+      const labels = {
+        unpaid: "Non payé",
+        pending: "Paiement en attente",
+        paid: "Payé",
+        failed: "Paiement échoué",
+        refunded: "Remboursé"
+      };
+
+      return labels[status] || "Non renseigné";
+    }
+
+    function formatDate(value) {
+      if (!value) return "Date inconnue";
+
+      return new Date(value).toLocaleString("fr-FR", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Africa/Niamey"
+      });
+    }
+
+    function displayOrder(order) {
+      const isGas = order.order_type === "gas";
+      const type = isGas ? "Commande de gaz" : "Livraison de colis";
+      const status = statusInfo(order.status);
+
+      let description = "";
+
+      if (isGas) {
+        description = `
+          <div><strong>Marque :</strong> ${escapeHTML(order.gas_brand)}</div>
+          <div><strong>Poids :</strong> ${escapeHTML(order.gas_size)}</div>
+          <div><strong>Quantité :</strong> ${escapeHTML(order.quantity)}</div>
+          <div><strong>Quartier :</strong> ${escapeHTML(order.district)}</div>
+          <div><strong>Adresse :</strong> ${escapeHTML(order.delivery_address)}</div>
+        `;
+      } else {
+        description = `
+          <div><strong>Colis :</strong> ${escapeHTML(order.item_description)}</div>
+          <div><strong>Départ :</strong> ${escapeHTML(order.pickup_district)} — ${escapeHTML(order.pickup_address)}</div>
+          <div><strong>Destination :</strong> ${escapeHTML(order.district)} — ${escapeHTML(order.delivery_address)}</div>
+        `;
+      }
+
+      return `
+        <article class="order">
+          <div class="order-top">
+            <div class="order-type">${type}</div>
+            <span class="status ${status[1]}">${escapeHTML(status[0])}</span>
+          </div>
+
+          <div class="details">
+            ${description}
+            <div><strong>Date :</strong> ${formatDate(order.created_at)}</div>
+            <div><strong>Paiement :</strong> ${paymentLabel(order.payment_status)}</div>
+          </div>
+
+          <div class="reference">
+            <strong>Référence :</strong> ${escapeHTML(order.id)}
+          </div>
+        </article>
+      `;
+    }
+
+    async function loadOrders() {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "Chargement...";
+
+      message.classList.remove("hidden");
+      message.textContent = "Chargement de vos commandes...";
+      ordersContainer.innerHTML = "";
+
+      try {
+        const { data: sessionData, error: sessionError } =
+          await client.auth.getSession();
+
+        if (sessionError || !sessionData.session) {
+          window.location.replace("connexion.html");
+          return;
+        }
+
+        const userId = sessionData.session.user.id;
+
+        const { data, error } = await client
+          .from("delivery_orders")
+          .select(`
+            id,
+            order_type,
+            gas_brand,
+            gas_size,
+            quantity,
+            district,
+            delivery_address,
+            item_description,
+            pickup_district,
+            pickup_address,
+            status,
+            payment_status,
+            created_at
+          `)
+          .eq("customer_id", userId)
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+          message.textContent =
+            "Vous n'avez pas encore de commande. Vos prochaines commandes apparaîtront ici.";
+          return;
+        }
+
+        message.textContent =
+          data.length + " commande(s) retrouvée(s).";
+
+        ordersContainer.innerHTML = data.map(displayOrder).join("");
+
+      } catch (error) {
+        console.error(error);
+        message.textContent =
+          "Impossible de charger vos commandes. Vérifiez votre connexion et réessayez.";
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "↻ Actualiser mes commandes";
+      }
+    }
+
+    refreshBtn.addEventListener("click", loadOrders);
+
+    loadOrders();
+  </script>
+</body>
+</html>

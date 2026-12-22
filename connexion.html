@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087b43">
+  <title>Connexion - 3N SOS</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      font-family: Arial, sans-serif;
+      background: #f2f8f3;
+      color: #173c27;
+    }
+
+    .container {
+      max-width: 450px;
+      margin: 40px auto;
+      padding: 28px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 5px 25px #00000012;
+    }
+
+    h1 {
+      text-align: center;
+      color: #16833b;
+      margin-bottom: 8px;
+    }
+
+    p {
+      text-align: center;
+      color: #66756b;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 7px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #d5e2d8;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 22px;
+      border: none;
+      border-radius: 9px;
+      background: #16833b;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    #message {
+      margin-top: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    a { color: #16833b; }
+
+    .bottom {
+      margin-top: 22px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+    <h1>3N SOS</h1>
+    <p>Connecte-toi pour accéder à tes services.</p>
+
+    <form id="loginForm">
+
+      <label for="email">Adresse e-mail</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="exemple@gmail.com"
+        autocomplete="email"
+        required
+      >
+
+      <label for="password">Mot de passe</label>
+      <input
+        type="password"
+        id="password"
+        placeholder="Ton mot de passe"
+        autocomplete="current-password"
+        required
+      >
+
+      <button id="loginButton" type="submit">
+        Se connecter
+      </button>
+
+    </form>
+
+    <p id="message" role="status"></p>
+
+    <div class="bottom">
+      Pas encore de compte ?
+      <a href="inscription.html">Créer un compte</a>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="supabase.js"></script>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginButton");
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      if (button.disabled) return;
+
+      const email = document.getElementById("email")
+        .value.trim().toLowerCase();
+
+      const password = document.getElementById("password").value;
+
+      button.disabled = true;
+      button.textContent = "Connexion en cours...";
+      message.textContent = "";
+
+      try {
+        const { data, error } =
+          await window.supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: password
+          });
+
+        if (error) throw error;
+
+        if (!data.session) {
+          throw new Error("Session indisponible.");
+        }
+
+        message.style.color = "#16833b";
+        message.textContent = "Connexion réussie !";
+
+        window.location.replace("accueil.html");
+
+      } catch (error) {
+        message.style.color = "#b42318";
+
+        if ((error.message || "").includes(
+          "Invalid login credentials"
+        )) {
+          message.textContent =
+            "Adresse e-mail ou mot de passe incorrect.";
+        } else {
+          message.textContent =
+            "Connexion impossible : " + error.message;
+        }
+
+        button.disabled = false;
+        button.textContent = "Se connecter";
+      }
+    });
+  </script>
+
+</body>
+</html>
