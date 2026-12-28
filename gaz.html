@@ -617,16 +617,9 @@
           throw error;
         }
 
-        form.reset();
-        document.getElementById("quantity").value = 1;
-        phoneInput.value = currentProfile.phone;
-
-        showMessage(
-          "Votre commande a bien été enregistrée ! Référence : " +
-          data.id +
-          ". Elle est en attente de traitement par 3N SOS. Le paiement n'a pas encore été effectué.",
-          "success"
-        );
+        window.location.href =
+  "paiement.html?commande=" + encodeURIComponent(data.id);
+return;
 
       } catch (error) {
         console.error("Erreur commande :", error);

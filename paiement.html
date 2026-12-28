@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087b43">
+<title>Paiement — 3N SOS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f5f8f6;color:#17251d}
+header{background:#087b43;color:white;padding:22px;border-radius:0 0 24px 24px}
+header a{color:white;text-decoration:none;display:inline-block;margin-bottom:20px}
+header h1{font-size:24px;margin-bottom:8px}
+header p{font-size:13px;color:#e0f5e8;line-height:1.5}
+main{max-width:550px;margin:auto;padding:22px 16px 40px}
+.card{background:white;padding:20px;border-radius:18px;margin-bottom:17px;box-shadow:0 4px 18px #00000008}
+h2{font-size:18px;margin-bottom:14px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf1ee;font-size:13px}
+.line span:last-child{text-align:right;font-weight:bold;overflow-wrap:anywhere}
+.total{font-size:17px;color:#087b43;font-weight:bold;border:0}
+.muted{font-size:12px;color:#748078;line-height:1.6}
+label{display:block;font-size:13px;font-weight:bold;margin:15px 0 8px}
+input{width:100%;padding:14px;border:1px solid #dce5df;border-radius:11px;font-size:15px}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;margin:12px 0}
+.check input{width:18px;height:18px;margin-top:1px}
+.methods{display:grid;gap:10px}
+.method{display:flex;align-items:center;gap:12px;border:1px solid #dce5df;border-radius:12px;padding:14px;font-size:14px}
+.method input{width:18px;height:18px}
+button{width:100%;padding:16px;background:#087b43;color:white;border:0;border-radius:12px;font-weight:bold;font-size:15px;margin-top:12px}
+button:disabled{opacity:.5}
+#message{display:none;padding:14px;border-radius:12px;font-size:13px;line-height:1.6;margin-bottom:15px}
+#message.error{display:block;background:#fdeaea;color:#a32626}
+#message.success{display:block;background:#e4f6e9;color:#126b34}
+.notice{background:#e9f5ed;color:#42634e;padding:13px;border-radius:12px;font-size:12px;line-height:1.6;margin-top:15px}
+</style>
+</head>
+<body>
+<header>
+<a href="accueil.html">← Retour à l'accueil</a>
+<h1>Finaliser votre commande</h1>
+<p>Vérifiez votre demande et choisissez votre moyen de paiement.</p>
+</header>
+<main>
+<div id="message"></div>
+
+<section class="card">
+<h2>Récapitulatif</h2>
+<div id="recap" class="muted">Chargement de votre commande...</div>
+</section>
+
+<section class="card">
+<h2>Soutenir 3N SOS (facultatif)</h2>
+<p class="muted">Vous pouvez contribuer librement au développement de 3N SOS. Le montant est entièrement à votre choix.</p>
+<label for="donation">Votre contribution en FCFA</label>
+<input id="donation" type="number" min="0" step="1" placeholder="Exemple : 5000">
+<p class="muted">Laissez vide ou saisissez 0 si vous ne souhaitez pas contribuer.</p>
+</section>
+
+<section class="card">
+<h2>Moyen de paiement</h2>
+<div class="methods">
+<label class="method"><input type="radio" name="provider" value="mynita"> MyNita</label>
+<label class="method"><input type="radio" name="provider" value="amanata"> AmanaTa</label>
+</div>
+<button id="confirmBtn" disabled>Confirmer mon choix</button>
+<p class="notice">Le choix du moyen de paiement sera enregistré. Le paiement réel sera activé après la configuration sécurisée de KomiPay. Pour une livraison, les frais doivent d'abord être fixés par 3N SOS.</p>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script>
+const client=window.supabaseClient;
+const message=document.getElementById("message");
+const recap=document.getElementById("recap");
+const donationInput=document.getElementById("donation");
+const confirmBtn=document.getElementById("confirmBtn");
+
+let order=null;
+let baseAmount=null;
+let session=null;
+
+function showMessage(text,type){
+ message.textContent=text;
+ message.className=type;
+ message.style.display="block";
+}
+function money(value){
+ return Number(value).toLocaleString("fr-FR")+" FCFA";
+}
+function addLine(label,value){
+ const row=document.createElement("div");
+ row.className="line";
+ const a=document.createElement("span");
+ const b=document.createElement("span");
+ a.textContent=label;
+ b.textContent=value || "—";
+ row.append(a,b);
+ recap.appendChild(row);
+}
+async function initialize(){
+ try{
+  const {data,error}=await client.auth.getSession();
+  if(error||!data.session){location.replace("connexion.html");return}
+  session=data.session;
+
+  const id=new URLSearchParams(location.search).get("commande");
+  if(!id){showMessage("Référence de commande manquante.","error");return}
+
+  const result=await client.from("delivery_orders")
+   .select("*").eq("id",id)
+   .eq("customer_id",session.user.id).single();
+
+  if(result.error||!result.data){
+   showMessage("Commande introuvable ou inaccessible.","error");return;
+  }
+  order=result.data;
+
+  if(order.payment_status==="paid"){
+   showMessage("Cette commande est déjà payée.","success");return;
+  }
+
+  recap.innerHTML="";
+  if(order.order_type==="gas"){
+   addLine("Service","Chercher votre gaz");
+   addLine("Marque",order.gas_brand);
+   addLine("Poids",order.gas_size);
+   addLine("Quantité",order.quantity);
+   addLine("Quartier",order.district);
+   addLine("Adresse",order.delivery_address);
+   baseAmount=Number(order.total_amount);
+  }else if(order.order_type==="parcel"){
+   addLine("Service","Livraison uniquement");
+   addLine("Produit",order.item_description);
+   addLine("Retrait",[
+    order.pickup_district,order.pickup_address
+   ].filter(Boolean).join(" — "));
+   addLine("Téléphone retrait",order.pickup_phone);
+   addLine("Destination",[
+    order.district,order.delivery_address
+   ].filter(Boolean).join(" — "));
+   addLine("Téléphone destinataire",order.destination_phone);
+   baseAmount=Number(order.delivery_fee);
+  }else{
+   showMessage("Type de commande non reconnu.","error");return;
+  }
+
+  if(!Number.isFinite(baseAmount)||baseAmount<=0){
+   addLine("Frais","En attente de fixation par 3N SOS");
+   showMessage(
+    "Votre demande est enregistrée. Les frais doivent être fixés par 3N SOS avant de pouvoir payer.",
+    "error"
+   );
+   confirmBtn.disabled=true;
+   return;
+  }
+
+  addLine("Montant de la commande",money(baseAmount));
+  addLine("Contribution",money(Number(order.donation_amount)||0));
+  addLine("Total actuel",money(baseAmount+(Number(order.donation_amount)||0)));
+  confirmBtn.disabled=false;
+ }catch(e){
+  showMessage("Erreur de chargement : "+e.message,"error");
+ }
+}
+
+confirmBtn.addEventListener("click",async()=>{
+ if(!order||!session||!baseAmount||baseAmount<=0)return;
+ const provider=document.querySelector('input[name="provider"]:checked');
+ if(!provider){showMessage("Choisissez MyNita ou AmanaTa.","error");return}
+
+ const donation=donationInput.value.trim()===""?0:Number(donationInput.value);
+ if(!Number.isFinite(donation)||donation<0||!Number.isInteger(donation)){
+  showMessage("Entrez une contribution valide en FCFA.","error");return;
+ }
+
+ confirmBtn.disabled=true;
+ confirmBtn.textContent="Enregistrement...";
+ try{
+  const total=baseAmount+donation;
+  const {error}=await client.from("delivery_orders")
+   .update({
+    donation_amount:donation,
+    total_amount:total,
+    payment_provider:provider.value,
+    payment_status:"pending"
+   })
+   .eq("id",order.id)
+   .eq("customer_id",session.user.id);
+
+  if(error)throw error;
+  showMessage(
+   "Votre choix a été enregistré. Total : "+money(total)+
+   ". Le paiement réel n'est pas encore activé. 3N SOS vous informera de la suite.",
+   "success"
+  );
+  confirmBtn.textContent="Choix enregistré";
+ }catch(e){
+  showMessage("Impossible d'enregistrer : "+e.message,"error");
+  confirmBtn.disabled=false;
+  confirmBtn.textContent="Confirmer mon choix";
+ }
+});
+
+initialize();
+</script>
+</body>
+</html>

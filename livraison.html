@@ -656,36 +656,10 @@
           throw error;
         }
 
-        form.reset();
 
-        pickupLatitude = null;
-        pickupLongitude = null;
-        destinationLatitude = null;
-        destinationLongitude = null;
-
-        customerPhone.value = currentProfile.phone;
-
-        document.getElementById("pickupGpsStatus").textContent =
-          "Position GPS non enregistrée. Facultatif pour le moment.";
-
-        document.getElementById("destinationGpsStatus").textContent =
-          "Position GPS non enregistrée. Facultatif pour le moment.";
-
-        document.getElementById("pickupGpsStatus").className = "gps-status";
-        document.getElementById("destinationGpsStatus").className = "gps-status";
-
-        document.getElementById("pickupGpsBtn").textContent =
-          "📍 Enregistrer la position GPS du retrait";
-
-        document.getElementById("destinationGpsBtn").textContent =
-          "📍 Enregistrer la position GPS de destination";
-
-        showMessage(
-          "Votre demande a bien été enregistrée ! Référence : " +
-          data.id +
-          ". Elle est en attente de traitement par 3N SOS. Aucun paiement n'a encore été effectué.",
-          "success"
-        );
+    window.location.href =
+  "paiement.html?commande=" + encodeURIComponent(data.id);
+return;
 
       } catch (error) {
         console.error("Erreur livraison :", error);
