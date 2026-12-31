@@ -222,10 +222,6 @@
       color: #8a958e;
       font-size: 11px;
     }
-
-    .hidden {
-      display: none;
-    }
   </style>
 </head>
 
@@ -272,21 +268,11 @@
         <label for="weight">Poids de la bouteille</label>
         <select id="weight" required>
           <option value="">Choisir le poids</option>
+          <option value="3 kg">3 kg</option>
           <option value="6 kg">6 kg</option>
           <option value="12,5 kg">12,5 kg</option>
-          <option value="38 kg">38 kg</option>
-          <option value="Autre">Autre poids</option>
+          <option value="24 kg">24 kg</option>
         </select>
-      </div>
-
-      <div class="field hidden" id="customWeightField">
-        <label for="customWeight">Précisez le poids souhaité</label>
-        <input
-          type="text"
-          id="customWeight"
-          placeholder="Exemple : 9 kg"
-          maxlength="30"
-        >
       </div>
 
       <div class="field">
@@ -393,8 +379,6 @@
   const gpsButton = document.getElementById("gpsButton");
 
   const weightSelect = document.getElementById("weight");
-  const customWeightField = document.getElementById("customWeightField");
-  const customWeightInput = document.getElementById("customWeight");
 
   let currentSession = null;
   let currentProfile = null;
@@ -420,17 +404,6 @@
     gpsStatus.textContent = text;
     gpsStatus.className = type;
   }
-
-  weightSelect.addEventListener("change", function() {
-    const isOther = weightSelect.value === "Autre";
-
-    customWeightField.classList.toggle("hidden", !isOther);
-    customWeightInput.required = isOther;
-
-    if (!isOther) {
-      customWeightInput.value = "";
-    }
-  });
 
   function getLocation() {
     return new Promise((resolve, reject) => {
@@ -552,7 +525,6 @@
 
       button.disabled = false;
 
-      // Demande automatiquement la position du domicile.
       await captureGps();
 
     } catch (error) {
@@ -593,12 +565,7 @@
     }
 
     const brand = document.getElementById("brand").value.trim();
-    const selectedWeight = weightSelect.value;
-    const customWeight = customWeightInput.value.trim();
-
-    const weight = selectedWeight === "Autre"
-      ? customWeight
-      : selectedWeight;
+    const weight = weightSelect.value;
 
     const quantity = Number(
       document.getElementById("quantity").value
@@ -610,17 +577,6 @@
     if (!brand || !weight || !district || !address) {
       showMessage(
         "Veuillez remplir tous les champs obligatoires.",
-        "error"
-      );
-      return;
-    }
-
-    if (
-      selectedWeight === "Autre" &&
-      !/^[0-9]+([.,][0-9]+)?\s*kg$/i.test(weight)
-    ) {
-      showMessage(
-        "Précisez le poids sous la forme 9 kg, 15 kg, etc.",
         "error"
       );
       return;
