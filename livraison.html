@@ -134,6 +134,10 @@
       margin-bottom: 10px;
     }
 
+    .gps-button:disabled {
+      opacity: 0.6;
+    }
+
     .gps-status {
       font-size: 12px;
       color: #64746a;
@@ -211,474 +215,474 @@
 
 <body>
 
-  <header>
-    <a class="back" href="accueil.html">← Retour à l'accueil</a>
-    <h1>Livraison uniquement</h1>
-    <p>
-      Vous avez déjà votre produit ?
-      Nous vous aidons à le faire transporter.
+<header>
+  <a class="back" href="accueil.html">← Retour à l'accueil</a>
+  <h1>Livraison uniquement</h1>
+  <p>
+    Vous avez déjà votre produit ?
+    Nous vous aidons à le faire transporter.
+  </p>
+</header>
+
+<main>
+  <div class="form-card">
+
+    <h2 class="form-title">Votre demande de livraison</h2>
+
+    <p class="description">
+      Indiquez les informations nécessaires pour organiser votre transport.
     </p>
-  </header>
 
-  <main>
-    <div class="form-card">
+    <div id="message"></div>
 
-      <h2 class="form-title">Votre demande de livraison</h2>
+    <form id="deliveryForm">
 
-      <p class="description">
-        Indiquez les informations nécessaires pour organiser votre transport.
-      </p>
+      <div class="field">
+        <label for="product">Quel produit souhaitez-vous transporter ?</label>
+        <input
+          type="text"
+          id="product"
+          placeholder="Exemple : bouteille de gaz, colis..."
+          maxlength="500"
+          required
+        >
+      </div>
 
-      <div id="message"></div>
-
-      <form id="deliveryForm">
+      <div class="location-box">
+        <h3>Point de récupération</h3>
 
         <div class="field">
-          <label for="product">Quel produit souhaitez-vous transporter ?</label>
+          <label for="pickupDistrict">Quartier de récupération</label>
           <input
             type="text"
-            id="product"
-            placeholder="Exemple : bouteille de gaz, colis..."
-            maxlength="500"
+            id="pickupDistrict"
+            placeholder="Exemple : Banifandou"
+            maxlength="150"
             required
           >
         </div>
 
-        <div class="location-box">
-          <h3>Point de récupération</h3>
-
-          <div class="field">
-            <label for="pickupDistrict">Quartier de récupération</label>
-            <input
-              type="text"
-              id="pickupDistrict"
-              placeholder="Exemple : Banifandou"
-              maxlength="150"
-              required
-            >
-          </div>
-
-          <div class="field">
-            <label for="pickupAddress">Adresse précise</label>
-            <textarea
-              id="pickupAddress"
-              placeholder="Lieu où le livreur doit récupérer le produit."
-              maxlength="500"
-              required
-            ></textarea>
-          </div>
-
-          <div class="field">
-            <label for="pickupPhone">Téléphone du lieu de récupération</label>
-            <input
-              type="tel"
-              id="pickupPhone"
-              placeholder="Numéro de la personne sur place"
-              maxlength="30"
-              required
-            >
-          </div>
-
-          <button class="gps-button" type="button" id="pickupGpsBtn">
-            📍 Enregistrer la position GPS du retrait
-          </button>
-
-          <p class="gps-status" id="pickupGpsStatus">
-            Position GPS non enregistrée. Facultatif pour le moment.
-          </p>
-        </div>
-
-        <div class="location-box">
-          <h3>Point de destination</h3>
-
-          <div class="field">
-            <label for="destinationDistrict">Quartier de destination</label>
-            <input
-              type="text"
-              id="destinationDistrict"
-              placeholder="Exemple : Yantala"
-              maxlength="150"
-              required
-            >
-          </div>
-
-          <div class="field">
-            <label for="destinationAddress">Adresse précise</label>
-            <textarea
-              id="destinationAddress"
-              placeholder="Indiquez où le produit doit être livré."
-              maxlength="500"
-              required
-            ></textarea>
-          </div>
-
-          <div class="field">
-            <label for="destinationPhone">Téléphone du destinataire</label>
-            <input
-              type="tel"
-              id="destinationPhone"
-              placeholder="Numéro de la personne qui reçoit"
-              maxlength="30"
-              required
-            >
-          </div>
-
-          <button class="gps-button" type="button" id="destinationGpsBtn">
-            📍 Enregistrer la position GPS de destination
-          </button>
-
-          <p class="gps-status" id="destinationGpsStatus">
-            Position GPS non enregistrée. Facultatif pour le moment.
-          </p>
+        <div class="field">
+          <label for="pickupAddress">Adresse précise</label>
+          <textarea
+            id="pickupAddress"
+            placeholder="Lieu où le livreur doit récupérer le produit."
+            maxlength="500"
+            required
+          ></textarea>
         </div>
 
         <div class="field">
-          <label for="customerPhone">Votre numéro de téléphone</label>
+          <label for="pickupPhone">Téléphone du lieu de récupération</label>
           <input
             type="tel"
-            id="customerPhone"
-            disabled
-            placeholder="Chargement du numéro..."
+            id="pickupPhone"
+            placeholder="Numéro de la personne sur place"
+            maxlength="30"
+            required
+          >
+        </div>
+
+        <button class="gps-button" type="button" id="pickupGpsBtn">
+          📍 Enregistrer la position GPS du retrait
+        </button>
+
+        <p class="gps-status" id="pickupGpsStatus">
+          Position GPS non enregistrée. Facultatif.
+        </p>
+      </div>
+
+      <div class="location-box">
+        <h3>Point de destination</h3>
+
+        <div class="field">
+          <label for="destinationDistrict">Quartier de destination</label>
+          <input
+            type="text"
+            id="destinationDistrict"
+            placeholder="Exemple : Yantala"
+            maxlength="150"
+            required
           >
         </div>
 
         <div class="field">
-          <label for="notes">Instructions supplémentaires (facultatif)</label>
+          <label for="destinationAddress">Adresse précise</label>
           <textarea
-            id="notes"
-            placeholder="Autres précisions pour le livreur..."
-            maxlength="1000"
+            id="destinationAddress"
+            placeholder="Indiquez où le produit doit être livré."
+            maxlength="500"
+            required
           ></textarea>
         </div>
 
-        <button class="submit" id="submitBtn" type="submit" disabled>
-          Envoyer ma demande
+        <div class="field">
+          <label for="destinationPhone">Téléphone du destinataire</label>
+          <input
+            type="tel"
+            id="destinationPhone"
+            placeholder="Numéro de la personne qui reçoit"
+            maxlength="30"
+            required
+          >
+        </div>
+
+        <button class="gps-button" type="button" id="destinationGpsBtn">
+          📍 Enregistrer la position GPS de destination
         </button>
 
-      </form>
-
-      <div class="notice">
-        <strong>À savoir :</strong>
-        Votre demande sera transmise à 3N SOS.
-        Les frais seront communiqués avant la validation du paiement.
-        Aucun paiement n'est effectué sur cette page.
+        <p class="gps-status" id="destinationGpsStatus">
+          Position GPS non enregistrée. Facultatif.
+        </p>
       </div>
 
+      <div class="field">
+        <label for="customerPhone">Votre numéro de téléphone</label>
+        <input
+          type="tel"
+          id="customerPhone"
+          disabled
+          placeholder="Chargement du numéro..."
+        >
+      </div>
+
+      <div class="field">
+        <label for="notes">Instructions supplémentaires (facultatif)</label>
+        <textarea
+          id="notes"
+          placeholder="Autres précisions pour le livreur..."
+          maxlength="1000"
+        ></textarea>
+      </div>
+
+      <button class="submit" id="submitBtn" type="submit" disabled>
+        Envoyer ma demande
+      </button>
+
+    </form>
+
+    <div class="notice">
+      <strong>À savoir :</strong>
+      Votre demande sera transmise à 3N SOS.
+      Les frais seront communiqués avant la validation du paiement.
+      Aucun paiement n'est effectué sur cette page.
     </div>
-  </main>
 
-  <footer>
-    © 2026 3N SOS — Les Nigériens nourrissent les Nigériens.
-  </footer>
+  </div>
+</main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script src="supabase.js"></script>
+<footer>
+  © 2026 3N SOS — Les Nigériens nourrissent les Nigériens.
+</footer>
 
-  <script>
-    const client = window.supabaseClient;
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
 
-    const form = document.getElementById("deliveryForm");
-    const button = document.getElementById("submitBtn");
-    const message = document.getElementById("message");
-    const customerPhone = document.getElementById("customerPhone");
+<script>
+  const client = window.supabaseClient;
 
-    let currentSession = null;
-    let currentProfile = null;
+  const form = document.getElementById("deliveryForm");
+  const button = document.getElementById("submitBtn");
+  const message = document.getElementById("message");
+  const customerPhone = document.getElementById("customerPhone");
 
-    let pickupLatitude = null;
-    let pickupLongitude = null;
+  let currentSession = null;
+  let currentProfile = null;
+  let submitting = false;
 
-    let destinationLatitude = null;
-    let destinationLongitude = null;
+  let pickupLatitude = null;
+  let pickupLongitude = null;
+  let destinationLatitude = null;
+  let destinationLongitude = null;
 
-    function showMessage(text, type) {
-      message.textContent = text;
-      message.className = type;
-      message.style.display = "block";
+  function showMessage(text, type) {
+    message.textContent = text;
+    message.className = type;
+    message.style.display = "block";
+  }
+
+  function hideMessage() {
+    message.textContent = "";
+    message.className = "";
+    message.style.display = "none";
+  }
+
+  function captureGPS(type) {
+    const isPickup = type === "pickup";
+
+    const gpsButton = document.getElementById(
+      isPickup ? "pickupGpsBtn" : "destinationGpsBtn"
+    );
+
+    const status = document.getElementById(
+      isPickup ? "pickupGpsStatus" : "destinationGpsStatus"
+    );
+
+    if (!navigator.geolocation) {
+      status.textContent =
+        "La géolocalisation n'est pas disponible sur cet appareil.";
+      status.className = "gps-status error";
+      return;
     }
 
-    function captureGPS(type) {
-      const isPickup = type === "pickup";
+    if (!window.isSecureContext) {
+      status.textContent =
+        "Le GPS nécessite une page sécurisée HTTPS.";
+      status.className = "gps-status error";
+      return;
+    }
 
-      const gpsButton = document.getElementById(
-        isPickup ? "pickupGpsBtn" : "destinationGpsBtn"
-      );
+    gpsButton.disabled = true;
+    gpsButton.textContent = "Recherche de votre position...";
+    status.textContent = "Veuillez patienter...";
 
-      const status = document.getElementById(
-        isPickup ? "pickupGpsStatus" : "destinationGpsStatus"
-      );
+    navigator.geolocation.getCurrentPosition(
+      function(position) {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
 
-      if (!navigator.geolocation) {
-        status.textContent = "La géolocalisation n'est pas disponible sur cet appareil.";
-        status.className = "gps-status error";
-        return;
-      }
+        if (isPickup) {
+          pickupLatitude = latitude;
+          pickupLongitude = longitude;
+        } else {
+          destinationLatitude = latitude;
+          destinationLongitude = longitude;
+        }
 
-      if (!window.isSecureContext) {
         status.textContent =
-          "Le GPS nécessite une page sécurisée HTTPS.";
+          "✓ Position GPS enregistrée avec succès.";
+
+        status.className = "gps-status success";
+
+        gpsButton.textContent = "✓ Position GPS enregistrée";
+        gpsButton.disabled = false;
+      },
+
+      function(error) {
+        let errorText = "Impossible de récupérer la position GPS.";
+
+        if (error.code === 1) {
+          errorText =
+            "Autorisation GPS refusée. Autorisez la localisation dans votre navigateur.";
+        } else if (error.code === 2) {
+          errorText =
+            "Position indisponible. Vérifiez que le GPS est activé.";
+        } else if (error.code === 3) {
+          errorText =
+            "La localisation a pris trop de temps. Réessayez.";
+        }
+
+        status.textContent = errorText;
         status.className = "gps-status error";
+
+        gpsButton.textContent = isPickup
+          ? "📍 Réessayer la position du retrait"
+          : "📍 Réessayer la position de destination";
+
+        gpsButton.disabled = false;
+      },
+
+      {
+        enableHighAccuracy: true,
+        timeout: 20000,
+        maximumAge: 0
+      }
+    );
+  }
+
+  document.getElementById("pickupGpsBtn").addEventListener(
+    "click",
+    function() {
+      captureGPS("pickup");
+    }
+  );
+
+  document.getElementById("destinationGpsBtn").addEventListener(
+    "click",
+    function() {
+      captureGPS("destination");
+    }
+  );
+
+  async function initializePage() {
+    try {
+      if (!client) {
+        throw new Error("Connexion Supabase indisponible.");
+      }
+
+      const { data, error } = await client.auth.getSession();
+
+      if (error) throw error;
+
+      if (!data.session) {
+        window.location.replace("connexion.html");
         return;
       }
 
-      gpsButton.disabled = true;
-      gpsButton.textContent = "Recherche de votre position...";
+      currentSession = data.session;
 
-      status.textContent = "Veuillez patienter pendant la localisation.";
+      const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .select("first_name,last_name,phone,account_type")
+        .eq("id", currentSession.user.id)
+        .single();
 
-      navigator.geolocation.getCurrentPosition(
-        function(position) {
-          const latitude = position.coords.latitude;
-          const longitude = position.coords.longitude;
+      if (profileError || !profile) {
+        throw new Error("Impossible de récupérer votre profil.");
+      }
 
-          if (isPickup) {
-            pickupLatitude = latitude;
-            pickupLongitude = longitude;
-          } else {
-            destinationLatitude = latitude;
-            destinationLongitude = longitude;
-          }
+      if (profile.account_type !== "customer") {
+        throw new Error(
+          "Ce compte n'est pas autorisé à passer une commande client."
+        );
+      }
 
-          status.textContent =
-            "Position enregistrée : " +
-            latitude.toFixed(6) + ", " +
-            longitude.toFixed(6);
+      if (!profile.phone) {
+        throw new Error(
+          "Votre profil ne contient pas de numéro de téléphone."
+        );
+      }
 
-          status.className = "gps-status success";
+      currentProfile = profile;
+      customerPhone.value = profile.phone;
+      button.disabled = false;
 
-          gpsButton.textContent = "✓ Position GPS enregistrée";
-          gpsButton.disabled = false;
-        },
+    } catch (error) {
+      console.error("Initialisation :", error);
 
-        function(error) {
-          let errorText = "Impossible de récupérer la position GPS.";
-
-          if (error.code === 1) {
-            errorText =
-              "Autorisation GPS refusée. Autorisez la localisation dans votre navigateur.";
-          } else if (error.code === 2) {
-            errorText =
-              "Position indisponible. Vérifiez que le GPS est activé.";
-          } else if (error.code === 3) {
-            errorText =
-              "La localisation a pris trop de temps. Réessayez.";
-          }
-
-          status.textContent = errorText;
-          status.className = "gps-status error";
-
-          gpsButton.textContent = isPickup
-            ? "📍 Réessayer la position du retrait"
-            : "📍 Réessayer la position de destination";
-
-          gpsButton.disabled = false;
-        },
-
-        {
-          enableHighAccuracy: true,
-          timeout: 20000,
-          maximumAge: 0
-        }
+      showMessage(
+        error.message || "Erreur de connexion. Vérifiez Internet.",
+        "error"
       );
-    }
-
-    document.getElementById("pickupGpsBtn").addEventListener(
-      "click",
-      function() {
-        captureGPS("pickup");
-      }
-    );
-
-    document.getElementById("destinationGpsBtn").addEventListener(
-      "click",
-      function() {
-        captureGPS("destination");
-      }
-    );
-
-    async function initializePage() {
-      try {
-        const { data, error } = await client.auth.getSession();
-
-        if (error || !data.session) {
-          window.location.replace("connexion.html");
-          return;
-        }
-
-        currentSession = data.session;
-
-        const { data: profile, error: profileError } =
-          await client
-            .from("profiles")
-            .select("first_name,last_name,phone,account_type")
-            .eq("id", currentSession.user.id)
-            .single();
-
-        if (profileError || !profile) {
-          showMessage(
-            "Impossible de récupérer votre profil. Reconnectez-vous.",
-            "error"
-          );
-          return;
-        }
-
-        if (profile.account_type !== "customer") {
-          showMessage(
-            "Ce compte n'est pas autorisé à passer une commande client.",
-            "error"
-          );
-          return;
-        }
-
-        if (!profile.phone) {
-          showMessage(
-            "Votre profil ne contient pas de numéro de téléphone.",
-            "error"
-          );
-          return;
-        }
-
-        currentProfile = profile;
-        customerPhone.value = profile.phone;
-
-        button.disabled = false;
-
-      } catch (error) {
-        showMessage(
-          "Erreur de connexion. Vérifiez Internet et rechargez la page.",
-          "error"
-        );
-      }
-    }
-
-    form.addEventListener("submit", async function(event) {
-      event.preventDefault();
-
-      if (!currentSession || !currentProfile) {
-        showMessage(
-          "Votre session n'est pas prête. Rechargez la page.",
-          "error"
-        );
-        return;
-      }
-
-      const product = document.getElementById("product").value.trim();
-
-      const pickupDistrict =
-        document.getElementById("pickupDistrict").value.trim();
-
-      const pickupAddress =
-        document.getElementById("pickupAddress").value.trim();
-
-      const pickupPhone =
-        document.getElementById("pickupPhone").value.trim();
-
-      const destinationDistrict =
-        document.getElementById("destinationDistrict").value.trim();
-
-      const destinationAddress =
-        document.getElementById("destinationAddress").value.trim();
-
-      const destinationPhone =
-        document.getElementById("destinationPhone").value.trim();
-
-      const notes =
-        document.getElementById("notes").value.trim();
-
-      const customerName = [
-        currentProfile.first_name,
-        currentProfile.last_name
-      ].filter(Boolean).join(" ").trim();
-
-      if (
-        !product ||
-        !pickupDistrict ||
-        !pickupAddress ||
-        !pickupPhone ||
-        !destinationDistrict ||
-        !destinationAddress ||
-        !destinationPhone
-      ) {
-        showMessage(
-          "Veuillez remplir tous les champs obligatoires.",
-          "error"
-        );
-        return;
-      }
-
-      if (!customerName || !currentProfile.phone) {
-        showMessage(
-          "Votre profil doit contenir votre nom et votre numéro.",
-          "error"
-        );
-        return;
-      }
 
       button.disabled = true;
-      button.textContent = "Envoi de votre demande...";
-      message.style.display = "none";
+    }
+  }
 
-      try {
-        const { data, error } = await client
-          .from("delivery_orders")
-          .insert({
-            customer_id: currentSession.user.id,
-            customer_name: customerName,
-            customer_phone: currentProfile.phone,
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-            order_type: "parcel",
-            item_description: product,
+    if (submitting) return;
 
-            pickup_district: pickupDistrict,
-            pickup_address: pickupAddress,
-            pickup_phone: pickupPhone,
+    if (!currentSession || !currentProfile) {
+      showMessage(
+        "Votre session n'est pas prête. Rechargez la page.",
+        "error"
+      );
+      return;
+    }
 
-            district: destinationDistrict,
-            delivery_address: destinationAddress,
-            destination_phone: destinationPhone,
+    const product = document.getElementById("product").value.trim();
+    const pickupDistrict = document.getElementById("pickupDistrict").value.trim();
+    const pickupAddress = document.getElementById("pickupAddress").value.trim();
+    const pickupPhone = document.getElementById("pickupPhone").value.trim();
 
-            pickup_latitude: pickupLatitude,
-            pickup_longitude: pickupLongitude,
+    const destinationDistrict =
+      document.getElementById("destinationDistrict").value.trim();
 
-            destination_latitude: destinationLatitude,
-            destination_longitude: destinationLongitude,
+    const destinationAddress =
+      document.getElementById("destinationAddress").value.trim();
 
-            gas_size: null,
-            quantity: 1,
-            notes: notes || null,
-            donation_amount: 0
-          })
-          .select("id")
-          .single();
+    const destinationPhone =
+      document.getElementById("destinationPhone").value.trim();
 
-        if (error) {
-          throw error;
-        }
+    const notes = document.getElementById("notes").value.trim();
 
+    const customerName = [
+      currentProfile.first_name,
+      currentProfile.last_name
+    ].filter(Boolean).join(" ").trim();
 
-    window.location.href =
-  "paiement.html?commande=" + encodeURIComponent(data.id);
-return;
+    if (
+      !product ||
+      !pickupDistrict ||
+      !pickupAddress ||
+      !pickupPhone ||
+      !destinationDistrict ||
+      !destinationAddress ||
+      !destinationPhone
+    ) {
+      showMessage(
+        "Veuillez remplir tous les champs obligatoires.",
+        "error"
+      );
+      return;
+    }
 
-      } catch (error) {
-        console.error("Erreur livraison :", error);
+    if (!customerName || !currentProfile.phone) {
+      showMessage(
+        "Votre profil doit contenir votre nom et votre numéro.",
+        "error"
+      );
+      return;
+    }
 
-        showMessage(
-          "Impossible d'enregistrer votre demande : " +
-          (error.message || "Erreur inconnue") +
-          ". Vérifiez votre connexion et réessayez.",
-          "error"
-        );
+    submitting = true;
+    button.disabled = true;
+    button.textContent = "Envoi de votre demande...";
+    hideMessage();
 
-      } finally {
-        button.disabled = false;
-        button.textContent = "Envoyer ma demande";
+    try {
+      const { data, error } = await client
+        .from("delivery_orders")
+        .insert({
+          customer_id: currentSession.user.id,
+          customer_name: customerName,
+          customer_phone: currentProfile.phone,
+
+          order_type: "parcel",
+          item_description: product,
+
+          pickup_district: pickupDistrict,
+          pickup_address: pickupAddress,
+          pickup_phone: pickupPhone,
+
+          district: destinationDistrict,
+          delivery_address: destinationAddress,
+          destination_phone: destinationPhone,
+
+          pickup_latitude: pickupLatitude,
+          pickup_longitude: pickupLongitude,
+
+          destination_latitude: destinationLatitude,
+          destination_longitude: destinationLongitude,
+
+          gas_size: null,
+          quantity: 1,
+          notes: notes || null,
+          donation_amount: 0
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+
+      if (!data || !data.id) {
+        throw new Error("La commande a été enregistrée sans identifiant.");
       }
-    });
 
-    initializePage();
-  </script>
+      window.location.href =
+        "paiement.html?commande=" + encodeURIComponent(data.id);
+
+    } catch (error) {
+      console.error("Erreur livraison :", error);
+
+      showMessage(
+        "Impossible d'enregistrer votre demande : " +
+        (error.message || "Erreur inconnue"),
+        "error"
+      );
+
+      submitting = false;
+      button.disabled = false;
+      button.textContent = "Envoyer ma demande";
+    }
+  });
+
+  button.disabled = true;
+  initializePage();
+</script>
 
 </body>
 </html>

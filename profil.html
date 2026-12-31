@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087b43">
+<title>Mon profil - 3N SOS</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f5f8f6;color:#17251d;min-height:100vh}
+header{background:#087b43;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
+header .back{color:white;text-decoration:none;font-size:14px}
+header h1{font-size:23px;margin-top:20px}
+header p{font-size:13px;margin-top:7px;opacity:.9}
+.container{padding:20px 16px;max-width:520px;margin:auto}
+.card{background:white;padding:20px;border-radius:18px;box-shadow:0 4px 18px #0000000a;margin-bottom:16px}
+.avatar{width:70px;height:70px;border-radius:50%;background:#e2f3e9;color:#087b43;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:bold;margin:auto auto 12px}
+.profile-name{text-align:center;font-size:19px;font-weight:bold}
+.profile-email{text-align:center;color:#78847c;font-size:13px;margin-top:6px;word-break:break-word}
+h2{font-size:16px;margin-bottom:17px;color:#064b2d}
+label{display:block;font-size:13px;font-weight:bold;margin:14px 0 7px}
+input{width:100%;padding:14px;border:1px solid #dce5df;border-radius:11px;font-size:15px;outline:none;background:#fff}
+input:focus{border-color:#087b43}
+button{width:100%;border:0;border-radius:11px;padding:15px;font-size:15px;font-weight:bold;cursor:pointer}
+.save{background:#087b43;color:white;margin-top:20px}
+.logout{background:#fff0f0;color:#c0392b;margin-top:12px}
+.message{font-size:13px;text-align:center;margin-top:14px;line-height:1.5}
+.info{font-size:12px;color:#7a857e;line-height:1.5;margin-top:12px}
+button:disabled{opacity:.6}
+</style>
+</head>
+
+<body>
+
+<header>
+<a class="back" href="accueil.html">← Retour à l'accueil</a>
+<h1>Mon profil</h1>
+<p>Gérez vos informations personnelles</p>
+</header>
+
+<main class="container">
+
+<section class="card">
+<div class="avatar" id="avatar">3N</div>
+<div class="profile-name" id="displayName">Chargement...</div>
+<div class="profile-email" id="displayEmail"></div>
+</section>
+
+<section class="card">
+<h2>Mes informations personnelles</h2>
+
+<form id="profileForm">
+<label for="firstName">Prénom</label>
+<input id="firstName" type="text" required maxlength="60">
+
+<label for="lastName">Nom</label>
+<input id="lastName" type="text" required maxlength="60">
+
+<label for="phone">Numéro de téléphone</label>
+<input id="phone" type="tel" required maxlength="20">
+
+<label for="district">Quartier</label>
+<input id="district" type="text" maxlength="100" placeholder="Ex : Banifandou">
+
+<button class="save" id="saveBtn" type="submit">
+Enregistrer les modifications
+</button>
+
+<div class="message" id="message" role="status"></div>
+</form>
+
+<p class="info">Ton adresse e-mail est liée à ton compte et n'est pas modifiable depuis cette page.</p>
+</section>
+
+<section class="card">
+<button class="logout" id="logoutBtn" type="button">
+Se déconnecter
+</button>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+
+<script>
+(function(){
+"use strict";
+
+const client = window.supabaseClient;
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+
+function showMessage(message,color="#087b43"){
+$("message").textContent=message;
+$("message").style.color=color;
+}
+
+async function init(){
+if(!client){
+showMessage("Connexion à Supabase impossible.","#c0392b");
+return;
+}
+
+const {data:{session},error} = await client.auth.getSession();
+
+if(error || !session){
+window.location.href="connexion.html";
+return;
+}
+
+currentUser=session.user;
+
+const {data:profile,error:profileError}=await client
+.from("profiles")
+.select("first_name,last_name,phone,account_type")
+.eq("id",currentUser.id)
+.maybeSingle();
+
+if(profileError){
+showMessage("Impossible de charger le profil : "+profileError.message,"#c0392b");
+return;
+}
+
+if(!profile){
+showMessage("Profil introuvable dans la base de données.","#c0392b");
+return;
+}
+
+if(profile.account_type && profile.account_type!=="customer"){
+showMessage("Ce compte n'est pas un compte client.","#c0392b");
+return;
+}
+
+$("firstName").value=profile.first_name||"";
+$("lastName").value=profile.last_name||"";
+$("phone").value=profile.phone||"";
+
+const metadata=currentUser.user_metadata||{};
+$("district").value=metadata.district||"";
+
+updateHeader();
+}
+
+function updateHeader(){
+const first=$("firstName").value.trim();
+const last=$("lastName").value.trim();
+const fullName=(first+" "+last).trim();
+
+$("displayName").textContent=fullName||"Client 3N SOS";
+$("displayEmail").textContent=currentUser?.email||"";
+$("avatar").textContent=((first[0]||"3")+(last[0]||"N")).toUpperCase();
+}
+
+["firstName","lastName"].forEach(id=>{
+$(id).addEventListener("input",updateHeader);
+});
+
+$("profileForm").addEventListener("submit",async function(e){
+e.preventDefault();
+
+if(!currentUser)return;
+
+const first=$("firstName").value.trim();
+const last=$("lastName").value.trim();
+const phone=$("phone").value.trim();
+const district=$("district").value.trim();
+
+if(!first||!last||!phone){
+showMessage("Remplis tous les champs obligatoires.","#c0392b");
+return;
+}
+
+$("saveBtn").disabled=true;
+$("saveBtn").textContent="Enregistrement...";
+
+try{
+const {error}=await client
+.from("profiles")
+.update({
+first_name:first,
+last_name:last,
+phone:phone
+})
+.eq("id",currentUser.id);
+
+if(error)throw error;
+
+const {error:metadataError}=await client.auth.updateUser({
+data:{
+first_name:first,
+last_name:last,
+phone:phone,
+district:district
+}
+});
+
+if(metadataError)throw metadataError;
+
+showMessage("Tes informations ont été mises à jour avec succès !");
+updateHeader();
+
+}catch(error){
+showMessage("Erreur : "+error.message,"#c0392b");
+}finally{
+$("saveBtn").disabled=false;
+$("saveBtn").textContent="Enregistrer les modifications";
+}
+});
+
+$("logoutBtn").addEventListener("click",async function(){
+$("logoutBtn").disabled=true;
+
+const {error}=await client.auth.signOut();
+
+if(error){
+showMessage("Erreur de déconnexion : "+error.message,"#c0392b");
+$("logoutBtn").disabled=false;
+return;
+}
+
+window.location.href="connexion.html";
+});
+
+init();
+})();
+</script>
+
+</body>
+</html>

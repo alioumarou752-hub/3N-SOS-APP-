@@ -102,6 +102,12 @@
       font-size:10px;
       color:#c8e7d3;
     }
+
+    #loading {
+      font-size:13px;
+      color:#e0f5e8;
+      margin-top:20px;
+    }
   </style>
 </head>
 
@@ -130,11 +136,50 @@
       </a>
     </div>
 
-    <p class="slogan">Les Nigériens nourrissent les Nigériens.</p>
+    <p class="slogan">
+      Les Nigériens nourrissent les Nigériens.
+    </p>
 
-    <p class="copyright">© 2026 3N SOS — Tous droits réservés.</p>
+    <p class="copyright">
+      © 2026 3N SOS — Tous droits réservés.
+    </p>
+
+    <p id="loading" hidden>Vérification de votre session...</p>
 
   </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="supabase.js"></script>
+
+  <script>
+    (async function () {
+      "use strict";
+
+      if (!window.supabaseClient) return;
+
+      const loading = document.getElementById("loading");
+
+      try {
+        loading.hidden = false;
+
+        const { data, error } =
+          await window.supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session) {
+          window.location.replace("accueil.html");
+          return;
+        }
+
+      } catch (error) {
+        console.error("Vérification session :", error);
+      }
+
+      loading.hidden = true;
+    })();
+  </script>
 
 </body>
 </html>

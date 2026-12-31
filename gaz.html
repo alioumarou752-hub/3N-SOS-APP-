@@ -136,6 +136,14 @@
       margin-bottom: 12px;
     }
 
+    #gpsStatus.success {
+      color: #087b43;
+    }
+
+    #gpsStatus.error {
+      color: #a32626;
+    }
+
     .gps-button {
       width: 100%;
       padding: 12px;
@@ -187,6 +195,7 @@
       border-radius: 12px;
       font-size: 13px;
       line-height: 1.5;
+      overflow-wrap: anywhere;
     }
 
     #message.success {
@@ -213,433 +222,493 @@
       color: #8a958e;
       font-size: 11px;
     }
+
+    .hidden {
+      display: none;
+    }
   </style>
 </head>
 
 <body>
 
-  <header>
-    <a class="back" href="accueil.html">← Retour à l'accueil</a>
-    <h1>Chercher votre gaz</h1>
-    <p>
-      Indiquez la marque et le poids recherchés.
-      3N SOS organise la vérification de disponibilité
-      et la livraison à votre domicile.
+<header>
+  <a class="back" href="accueil.html">← Retour à l'accueil</a>
+  <h1>Chercher votre gaz</h1>
+  <p>
+    Indiquez la marque et le poids recherchés.
+    3N SOS organise la vérification de disponibilité
+    et la livraison à votre domicile.
+  </p>
+</header>
+
+<main>
+  <div class="form-card">
+
+    <h2 class="form-title">Votre bouteille de gaz</h2>
+
+    <p class="description">
+      Renseignez les informations de votre commande.
     </p>
-  </header>
 
-  <main>
-    <div class="form-card">
+    <div id="message"></div>
 
-      <h2 class="form-title">Votre bouteille de gaz</h2>
+    <form id="gasForm">
 
-      <p class="description">
-        Renseignez les informations de votre commande.
-      </p>
-
-      <div id="message"></div>
-
-      <form id="gasForm">
-
-        <div class="field">
-          <label for="brand">Marque de gaz recherchée</label>
-          <input
-            type="text"
-            id="brand"
-            placeholder="Exemple : SONIDEP, OLA..."
-            maxlength="100"
-            required
-          >
-          <span class="hint">
-            Indiquez la marque que vous souhaitez trouver.
-          </span>
-        </div>
-
-        <div class="field">
-          <label for="weight">Poids de la bouteille</label>
-          <select id="weight" required>
-            <option value="">Choisir le poids</option>
-            <option value="6 kg">6 kg</option>
-            <option value="12,5 kg">12,5 kg</option>
-            <option value="38 kg">38 kg</option>
-            <option value="Autre">Autre poids</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="quantity">Quantité souhaitée</label>
-          <input
-            type="number"
-            id="quantity"
-            min="1"
-            max="20"
-            value="1"
-            required
-          >
-        </div>
-
-        <div class="field">
-          <label for="district">Votre quartier</label>
-          <input
-            type="text"
-            id="district"
-            placeholder="Exemple : Banifandou"
-            maxlength="150"
-            required
-          >
-        </div>
-
-        <div class="field">
-          <label for="address">Votre adresse précise</label>
-          <textarea
-            id="address"
-            placeholder="Rue, secteur, repère..."
-            maxlength="500"
-            required
-          ></textarea>
-        </div>
-
-        <div class="location-card">
-          <div class="location-title">
-            📍 Localisation de votre domicile
-          </div>
-
-          <p id="gpsStatus">
-            Recherche automatique de votre position GPS...
-          </p>
-
-          <button
-            type="button"
-            class="gps-button"
-            id="gpsButton"
-          >
-            Actualiser ma position GPS
-          </button>
-        </div>
-
-        <div class="field">
-          <label for="phone">
-            Téléphone enregistré dans votre compte
-          </label>
-          <input
-            type="tel"
-            id="phone"
-            disabled
-            placeholder="Chargement du numéro..."
-          >
-          <span class="hint">
-            Ce numéro est récupéré depuis votre profil 3N SOS.
-          </span>
-        </div>
-
-        <button class="submit" id="submitBtn" type="submit">
-          Envoyer ma commande
-        </button>
-
-      </form>
-
-      <div class="notice">
-        <strong>Information :</strong>
-        Votre commande sera transmise à 3N SOS.
-        Nous vérifierons la disponibilité du gaz.
-        Les points de vente partenaires et leurs adresses
-        ne sont pas communiqués aux clients.
-        La livraison se fait à domicile.
-        Le paiement sera traité selon le système prévu par 3N SOS.
+      <div class="field">
+        <label for="brand">Marque de gaz recherchée</label>
+        <input
+          type="text"
+          id="brand"
+          placeholder="Exemple : SONIDEP, OLA..."
+          maxlength="100"
+          required
+        >
+        <span class="hint">
+          Indiquez la marque que vous souhaitez trouver.
+        </span>
       </div>
 
+      <div class="field">
+        <label for="weight">Poids de la bouteille</label>
+        <select id="weight" required>
+          <option value="">Choisir le poids</option>
+          <option value="6 kg">6 kg</option>
+          <option value="12,5 kg">12,5 kg</option>
+          <option value="38 kg">38 kg</option>
+          <option value="Autre">Autre poids</option>
+        </select>
+      </div>
+
+      <div class="field hidden" id="customWeightField">
+        <label for="customWeight">Précisez le poids souhaité</label>
+        <input
+          type="text"
+          id="customWeight"
+          placeholder="Exemple : 9 kg"
+          maxlength="30"
+        >
+      </div>
+
+      <div class="field">
+        <label for="quantity">Quantité souhaitée</label>
+        <input
+          type="number"
+          id="quantity"
+          min="1"
+          max="20"
+          value="1"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="district">Votre quartier</label>
+        <input
+          type="text"
+          id="district"
+          placeholder="Exemple : Banifandou"
+          maxlength="150"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="address">Votre adresse précise</label>
+        <textarea
+          id="address"
+          placeholder="Rue, secteur, repère..."
+          maxlength="500"
+          required
+        ></textarea>
+      </div>
+
+      <div class="location-card">
+        <div class="location-title">
+          📍 Localisation de votre domicile
+        </div>
+
+        <p id="gpsStatus">
+          Recherche automatique de votre position GPS...
+        </p>
+
+        <button
+          type="button"
+          class="gps-button"
+          id="gpsButton"
+        >
+          Actualiser ma position GPS
+        </button>
+      </div>
+
+      <div class="field">
+        <label for="phone">
+          Téléphone enregistré dans votre compte
+        </label>
+        <input
+          type="tel"
+          id="phone"
+          disabled
+          placeholder="Chargement du numéro..."
+        >
+        <span class="hint">
+          Ce numéro est récupéré depuis votre profil 3N SOS.
+        </span>
+      </div>
+
+      <button class="submit" id="submitBtn" type="submit" disabled>
+        Envoyer ma commande
+      </button>
+
+    </form>
+
+    <div class="notice">
+      <strong>Information :</strong>
+      Votre commande sera transmise à 3N SOS.
+      Nous vérifierons la disponibilité du gaz.
+      Les points de vente partenaires et leurs adresses
+      ne sont pas communiqués aux clients.
+      La livraison se fait à domicile.
+      Le paiement sera traité selon le système prévu par 3N SOS.
     </div>
-  </main>
 
-  <footer>
-    © 2026 3N SOS — Les Nigériens nourrissent les Nigériens.
-  </footer>
+  </div>
+</main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script src="supabase.js"></script>
+<footer>
+  © 2026 3N SOS — Les Nigériens nourrissent les Nigériens.
+</footer>
 
-  <script>
-    const client = window.supabaseClient;
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
 
-    const form = document.getElementById("gasForm");
-    const button = document.getElementById("submitBtn");
-    const message = document.getElementById("message");
-    const phoneInput = document.getElementById("phone");
-    const gpsStatus = document.getElementById("gpsStatus");
-    const gpsButton = document.getElementById("gpsButton");
+<script>
+  const client = window.supabaseClient;
 
-    let currentSession = null;
-    let currentProfile = null;
+  const form = document.getElementById("gasForm");
+  const button = document.getElementById("submitBtn");
+  const message = document.getElementById("message");
+  const phoneInput = document.getElementById("phone");
+  const gpsStatus = document.getElementById("gpsStatus");
+  const gpsButton = document.getElementById("gpsButton");
 
-    let destinationLatitude = null;
-    let destinationLongitude = null;
-    let gpsReady = false;
+  const weightSelect = document.getElementById("weight");
+  const customWeightField = document.getElementById("customWeightField");
+  const customWeightInput = document.getElementById("customWeight");
 
-    function showMessage(text, type) {
-      message.textContent = text;
-      message.className = type;
-      message.style.display = "block";
+  let currentSession = null;
+  let currentProfile = null;
+  let submitting = false;
+
+  let destinationLatitude = null;
+  let destinationLongitude = null;
+  let gpsReady = false;
+
+  function showMessage(text, type) {
+    message.textContent = text;
+    message.className = type;
+    message.style.display = "block";
+  }
+
+  function hideMessage() {
+    message.textContent = "";
+    message.className = "";
+    message.style.display = "none";
+  }
+
+  function updateGpsStatus(text, type = "") {
+    gpsStatus.textContent = text;
+    gpsStatus.className = type;
+  }
+
+  weightSelect.addEventListener("change", function() {
+    const isOther = weightSelect.value === "Autre";
+
+    customWeightField.classList.toggle("hidden", !isOther);
+    customWeightInput.required = isOther;
+
+    if (!isOther) {
+      customWeightInput.value = "";
     }
+  });
 
-    function hideMessage() {
-      message.style.display = "none";
-    }
+  function getLocation() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error(
+          "Votre navigateur ne prend pas en charge la géolocalisation."
+        ));
+        return;
+      }
 
-    function updateGpsStatus(text) {
-      gpsStatus.textContent = text;
-    }
+      if (!window.isSecureContext) {
+        reject(new Error(
+          "La localisation GPS nécessite une connexion HTTPS."
+        ));
+        return;
+      }
 
-    function getLocation() {
-      return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) {
-          reject(new Error(
-            "Votre navigateur ne prend pas en charge la géolocalisation."
-          ));
-          return;
+      navigator.geolocation.getCurrentPosition(
+        position => resolve(position),
+        error => reject(error),
+        {
+          enableHighAccuracy: true,
+          timeout: 20000,
+          maximumAge: 0
         }
+      );
+    });
+  }
 
-        navigator.geolocation.getCurrentPosition(
-          position => resolve(position),
-          error => reject(error),
-          {
-            enableHighAccuracy: true,
-            timeout: 20000,
-            maximumAge: 0
-          }
-        );
-      });
-    }
+  async function captureGps() {
+    gpsButton.disabled = true;
+    gpsReady = false;
+    destinationLatitude = null;
+    destinationLongitude = null;
 
-    async function captureGps() {
-      gpsButton.disabled = true;
-      gpsReady = false;
+    updateGpsStatus(
+      "Recherche de votre position GPS. Veuillez patienter..."
+    );
+
+    try {
+      const position = await getLocation();
+
+      destinationLatitude = position.coords.latitude;
+      destinationLongitude = position.coords.longitude;
+      gpsReady = true;
 
       updateGpsStatus(
-        "Recherche de votre position GPS. Veuillez patienter..."
+        "✓ Position GPS enregistrée avec succès. Votre domicile sera utilisé comme destination.",
+        "success"
       );
 
-      try {
-        const position = await getLocation();
+    } catch (error) {
+      console.error("Erreur GPS :", error);
 
-        destinationLatitude = position.coords.latitude;
-        destinationLongitude = position.coords.longitude;
+      let errorText = error.message ||
+        "Impossible de récupérer votre position GPS.";
 
-        gpsReady = true;
-
-        updateGpsStatus(
-          "✓ Position GPS enregistrée avec succès. Votre domicile sera utilisé comme destination."
-        );
-
-      } catch (error) {
-        console.error("Erreur GPS :", error);
-
-        destinationLatitude = null;
-        destinationLongitude = null;
-        gpsReady = false;
-
-        let errorText = "Impossible de récupérer votre position GPS.";
-
-        if (error.code === 1) {
-          errorText =
-            "Autorisation GPS refusée. Autorisez la localisation dans votre navigateur puis réessayez.";
-        } else if (error.code === 2) {
-          errorText =
-            "Position GPS indisponible. Activez la localisation de votre téléphone et réessayez.";
-        } else if (error.code === 3) {
-          errorText =
-            "La recherche GPS a pris trop de temps. Réessayez.";
-        }
-
-        updateGpsStatus(errorText);
-
-      } finally {
-        gpsButton.disabled = false;
+      if (error.code === 1) {
+        errorText =
+          "Autorisation GPS refusée. Autorisez la localisation dans votre navigateur puis réessayez.";
+      } else if (error.code === 2) {
+        errorText =
+          "Position GPS indisponible. Activez la localisation de votre téléphone et réessayez.";
+      } else if (error.code === 3) {
+        errorText =
+          "La recherche GPS a pris trop de temps. Réessayez.";
       }
+
+      updateGpsStatus(errorText, "error");
+
+    } finally {
+      gpsButton.disabled = false;
     }
+  }
 
-    gpsButton.addEventListener("click", captureGps);
+  gpsButton.addEventListener("click", captureGps);
 
-    async function initializePage() {
-      try {
-        const { data, error } = await client.auth.getSession();
-
-        if (error || !data.session) {
-          window.location.replace("connexion.html");
-          return;
-        }
-
-        currentSession = data.session;
-
-        const { data: profile, error: profileError } =
-          await client
-            .from("profiles")
-            .select("first_name,last_name,phone,account_type")
-            .eq("id", currentSession.user.id)
-            .single();
-
-        if (profileError || !profile) {
-          showMessage(
-            "Impossible de récupérer votre profil. Réessayez de vous connecter.",
-            "error"
-          );
-          button.disabled = true;
-          return;
-        }
-
-        if (profile.account_type !== "customer") {
-          showMessage(
-            "Ce compte n'est pas autorisé à passer une commande client.",
-            "error"
-          );
-          button.disabled = true;
-          return;
-        }
-
-        if (!profile.phone) {
-          showMessage(
-            "Votre profil ne contient pas de numéro de téléphone. Contactez l'assistance.",
-            "error"
-          );
-          button.disabled = true;
-          return;
-        }
-
-        currentProfile = profile;
-        phoneInput.value = profile.phone;
-
-        button.disabled = false;
-
-        // Demande automatiquement la position du domicile.
-        await captureGps();
-
-      } catch (error) {
-        console.error(error);
-
-        showMessage(
-          "Erreur de connexion. Vérifiez votre connexion Internet puis réessayez.",
-          "error"
-        );
-
-        button.disabled = true;
+  async function initializePage() {
+    try {
+      if (!client) {
+        throw new Error("Connexion Supabase indisponible.");
       }
-    }
 
-    form.addEventListener("submit", async function(event) {
-      event.preventDefault();
+      const { data, error } = await client.auth.getSession();
 
-      if (!currentSession || !currentProfile) {
-        showMessage(
-          "Votre session n'est pas prête. Rechargez la page.",
-          "error"
-        );
+      if (error) throw error;
+
+      if (!data.session) {
+        window.location.replace("connexion.html");
         return;
       }
 
-      if (!gpsReady || destinationLatitude === null ||
-          destinationLongitude === null) {
-        showMessage(
-          "Votre position GPS est nécessaire. Activez la localisation puis réessayez.",
-          "error"
-        );
-        return;
+      currentSession = data.session;
+
+      const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .select("first_name,last_name,phone,account_type")
+        .eq("id", currentSession.user.id)
+        .single();
+
+      if (profileError || !profile) {
+        throw new Error("Impossible de récupérer votre profil.");
       }
 
-      const brand = document.getElementById("brand").value.trim();
-      const weight = document.getElementById("weight").value;
-      const quantity = Number(document.getElementById("quantity").value);
-      const district = document.getElementById("district").value.trim();
-      const address = document.getElementById("address").value.trim();
-
-      if (!brand || !weight || !district || !address) {
-        showMessage(
-          "Veuillez remplir tous les champs obligatoires.",
-          "error"
+      if (profile.account_type !== "customer") {
+        throw new Error(
+          "Ce compte n'est pas autorisé à passer une commande client."
         );
-        return;
       }
 
-      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
-        showMessage(
-          "La quantité doit être comprise entre 1 et 20.",
-          "error"
+      if (!profile.phone) {
+        throw new Error(
+          "Votre profil ne contient pas de numéro de téléphone."
         );
-        return;
       }
 
-      const customerName = [
-        currentProfile.first_name,
-        currentProfile.last_name
-      ].filter(Boolean).join(" ").trim();
+      currentProfile = profile;
+      phoneInput.value = profile.phone;
 
-      if (!customerName || !currentProfile.phone) {
-        showMessage(
-          "Votre profil doit contenir votre nom et votre numéro.",
-          "error"
-        );
-        return;
-      }
+      button.disabled = false;
+
+      // Demande automatiquement la position du domicile.
+      await captureGps();
+
+    } catch (error) {
+      console.error("Initialisation :", error);
+
+      showMessage(
+        error.message || "Erreur de connexion. Vérifiez Internet.",
+        "error"
+      );
 
       button.disabled = true;
-      button.textContent = "Envoi de la commande...";
-      hideMessage();
+    }
+  }
 
-      try {
-        const { data, error } = await client
-          .from("delivery_orders")
-          .insert({
-            customer_id: currentSession.user.id,
-            customer_name: customerName,
-            customer_phone: currentProfile.phone,
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-            order_type: "gas",
-            gas_brand: brand,
-            gas_size: weight,
-            quantity: quantity,
+    if (submitting) return;
 
-            district: district,
-            delivery_address: address,
+    if (!currentSession || !currentProfile) {
+      showMessage(
+        "Votre session n'est pas prête. Rechargez la page.",
+        "error"
+      );
+      return;
+    }
 
-            // Destination = domicile du client.
-            destination_latitude: destinationLatitude,
-            destination_longitude: destinationLongitude,
+    if (
+      !gpsReady ||
+      destinationLatitude === null ||
+      destinationLongitude === null
+    ) {
+      showMessage(
+        "Votre position GPS est nécessaire. Activez la localisation puis réessayez.",
+        "error"
+      );
+      return;
+    }
 
-            // Le point de vente sera renseigné par 3N SOS.
-            pickup_latitude: null,
-            pickup_longitude: null,
+    const brand = document.getElementById("brand").value.trim();
+    const selectedWeight = weightSelect.value;
+    const customWeight = customWeightInput.value.trim();
 
-            donation_amount: 0
-          })
-          .select("id")
-          .single();
+    const weight = selectedWeight === "Autre"
+      ? customWeight
+      : selectedWeight;
 
-        if (error) {
-          throw error;
-        }
+    const quantity = Number(
+      document.getElementById("quantity").value
+    );
 
-        window.location.href =
-  "paiement.html?commande=" + encodeURIComponent(data.id);
-return;
+    const district = document.getElementById("district").value.trim();
+    const address = document.getElementById("address").value.trim();
 
-      } catch (error) {
-        console.error("Erreur commande :", error);
+    if (!brand || !weight || !district || !address) {
+      showMessage(
+        "Veuillez remplir tous les champs obligatoires.",
+        "error"
+      );
+      return;
+    }
 
-        showMessage(
-          "Impossible d'enregistrer la commande : " +
-          (error.message || "Erreur inconnue") +
-          ". Vérifiez votre connexion et réessayez.",
-          "error"
-        );
+    if (
+      selectedWeight === "Autre" &&
+      !/^[0-9]+([.,][0-9]+)?\s*kg$/i.test(weight)
+    ) {
+      showMessage(
+        "Précisez le poids sous la forme 9 kg, 15 kg, etc.",
+        "error"
+      );
+      return;
+    }
 
-      } finally {
-        button.disabled = false;
-        button.textContent = "Envoyer ma commande";
-      }
-    });
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+      showMessage(
+        "La quantité doit être comprise entre 1 et 20.",
+        "error"
+      );
+      return;
+    }
 
+    const customerName = [
+      currentProfile.first_name,
+      currentProfile.last_name
+    ].filter(Boolean).join(" ").trim();
+
+    if (!customerName || !currentProfile.phone) {
+      showMessage(
+        "Votre profil doit contenir votre nom et votre numéro.",
+        "error"
+      );
+      return;
+    }
+
+    submitting = true;
     button.disabled = true;
-    initializePage();
-  </script>
+    button.textContent = "Envoi de la commande...";
+    hideMessage();
+
+    try {
+      const { data, error } = await client
+        .from("delivery_orders")
+        .insert({
+          customer_id: currentSession.user.id,
+          customer_name: customerName,
+          customer_phone: currentProfile.phone,
+
+          order_type: "gas",
+          gas_brand: brand,
+          gas_size: weight,
+          quantity: quantity,
+
+          district: district,
+          delivery_address: address,
+
+          destination_latitude: destinationLatitude,
+          destination_longitude: destinationLongitude,
+
+          pickup_latitude: null,
+          pickup_longitude: null,
+
+          donation_amount: 0
+        })
+        .select("id")
+        .single();
+
+      if (error) throw error;
+
+      if (!data || !data.id) {
+        throw new Error(
+          "La commande a été enregistrée sans identifiant."
+        );
+      }
+
+      window.location.href =
+        "paiement.html?commande=" + encodeURIComponent(data.id);
+
+    } catch (error) {
+      console.error("Erreur commande :", error);
+
+      showMessage(
+        "Impossible d'enregistrer la commande : " +
+        (error.message || "Erreur inconnue") +
+        ". Vérifiez votre connexion et réessayez.",
+        "error"
+      );
+
+      submitting = false;
+      button.disabled = false;
+      button.textContent = "Envoyer ma commande";
+    }
+  });
+
+  button.disabled = true;
+  initializePage();
+</script>
 
 </body>
 </html>
